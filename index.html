@@ -1,1 +1,606 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>목적 플래너</title>
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700&f[]=cabinet-grotesk@500,700,800&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 
+:root{
+  --bg:#f5f3ee;
+  --surface:#faf9f6;
+  --surface2:#fff;
+  --border:#d8d5cc;
+  --divider:#e6e3dc;
+  --text:#1c1a14;
+  --muted:#78766e;
+  --faint:#b8b5ae;
+  --primary:#5c3dbf;
+  --primary-bg:#eee8fc;
+  --primary-hover:#4a2fab;
+  --danger:#c62828;
+  --r-sm:.375rem;
+  --r-md:.75rem;
+  --r-lg:1.125rem;
+  --r-xl:1.5rem;
+  --r-full:9999px;
+  --shadow:0 2px 12px rgba(28,26,20,.09);
+  --shadow-lg:0 8px 32px rgba(28,26,20,.13);
+  --font-d:'Cabinet Grotesk','Helvetica Neue',sans-serif;
+  --font-b:'Satoshi','Inter',sans-serif;
+  --trans:180ms cubic-bezier(.16,1,.3,1);
+}
+[data-theme=dark]{
+  --bg:#111009;--surface:#19180f;--surface2:#1f1e15;
+  --border:#2c2b22;--divider:#252419;
+  --text:#e2e0d6;--muted:#79776e;--faint:#4a4840;
+  --primary:#9b7ee8;--primary-bg:#241f42;--primary-hover:#8a6cd4;
+  --danger:#ef5350;
+  --shadow:0 2px 12px rgba(0,0,0,.35);
+  --shadow-lg:0 8px 32px rgba(0,0,0,.5);
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme]){
+    --bg:#111009;--surface:#19180f;--surface2:#1f1e15;
+    --border:#2c2b22;--divider:#252419;
+    --text:#e2e0d6;--muted:#79776e;--faint:#4a4840;
+    --primary:#9b7ee8;--primary-bg:#241f42;--primary-hover:#8a6cd4;
+    --danger:#ef5350;
+    --shadow:0 2px 12px rgba(0,0,0,.35);--shadow-lg:0 8px 32px rgba(0,0,0,.5);
+  }
+}
+
+html{-webkit-font-smoothing:antialiased}
+body{font-family:var(--font-b);background:var(--bg);color:var(--text);min-height:100dvh;font-size:clamp(.95rem,.9rem + .25vw,1.05rem)}
+button{cursor:pointer;background:none;border:none;font:inherit;color:inherit}
+input,textarea{font:inherit;color:inherit}
+
+/* HEADER */
+.hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.875rem 1.25rem;
+  background:var(--surface);
+  border-bottom:1px solid var(--divider);
+  position:sticky;top:0;z-index:50;
+}
+.logo{display:flex;align-items:center;gap:.5rem;color:var(--primary)}
+.logo-text{font-family:var(--font-d);font-weight:800;font-size:clamp(1.1rem,1rem+.5vw,1.3rem);letter-spacing:-.02em;color:var(--text)}
+.hdr-right{display:flex;align-items:center;gap:.5rem}
+.btn-theme{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:var(--r-full);color:var(--muted);transition:background var(--trans)}
+.btn-theme:hover{background:var(--divider)}
+.btn-add-subject{
+  display:inline-flex;align-items:center;gap:.35rem;
+  font-size:clamp(.82rem,.78rem+.2vw,.88rem);font-weight:700;
+  color:var(--primary);background:var(--primary-bg);
+  border-radius:var(--r-full);padding:.4rem .9rem;
+  transition:background var(--trans);
+}
+.btn-add-subject:hover{background:color-mix(in srgb,var(--primary) 18%,transparent)}
+
+/* MAIN */
+.main{max-width:640px;margin:0 auto;padding:1.5rem 1.25rem 5rem}
+
+/* DATE */
+.date-row{
+  font-size:clamp(.78rem,.74rem+.2vw,.85rem);
+  font-weight:600;color:var(--muted);
+  letter-spacing:.04em;text-transform:uppercase;
+  margin-bottom:1.25rem;
+}
+
+/* SUBJECT CARDS */
+.subject-list{display:flex;flex-direction:column;gap:1rem}
+
+.subject-card{
+  background:var(--surface);
+  border:1.5px solid var(--border);
+  border-radius:var(--r-xl);
+  overflow:hidden;
+  box-shadow:var(--shadow);
+  animation:fadein .3s cubic-bezier(.16,1,.3,1);
+  border-left:4px solid var(--sc);
+}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.card-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1rem 1.125rem .75rem;
+  cursor:pointer;
+  gap:.75rem;
+}
+.card-left{display:flex;align-items:center;gap:.625rem;min-width:0}
+.card-dot{width:10px;height:10px;border-radius:var(--r-full);background:var(--sc);flex-shrink:0}
+.card-name{
+  font-family:var(--font-d);font-size:clamp(1rem,.95rem+.25vw,1.15rem);
+  font-weight:800;letter-spacing:-.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.card-actions{display:flex;align-items:center;gap:.25rem;flex-shrink:0}
+.btn-card-action{
+  width:30px;height:30px;border-radius:var(--r-sm);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--faint);transition:background var(--trans),color var(--trans);
+}
+.btn-card-action:hover{background:var(--divider);color:var(--muted)}
+.btn-card-action.del:hover{background:color-mix(in srgb,var(--danger) 10%,transparent);color:var(--danger)}
+.chevron{transition:transform var(--trans);color:var(--faint)}
+.chevron.open{transform:rotate(180deg)}
+
+/* CARD BODY */
+.card-body{padding:0 1.125rem 1.125rem;display:flex;flex-direction:column;gap:.875rem}
+
+/* PURPOSE */
+.purpose-block{
+  background:color-mix(in srgb,var(--sc) 8%,var(--surface2));
+  border:1.5px solid color-mix(in srgb,var(--sc) 20%,transparent);
+  border-radius:var(--r-lg);
+  padding:.875rem 1rem;
+  position:relative;
+}
+.purpose-label{
+  font-size:clamp(.68rem,.64rem+.2vw,.74rem);
+  font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--sc);margin-bottom:.35rem;
+}
+.purpose-text{
+  font-family:var(--font-d);
+  font-size:clamp(.95rem,.9rem+.25vw,1.1rem);
+  font-weight:700;line-height:1.45;letter-spacing:-.015em;
+  color:var(--text);
+  white-space:pre-wrap;
+}
+.purpose-empty{
+  font-size:clamp(.82rem,.78rem+.2vw,.88rem);
+  color:var(--faint);font-style:italic;
+}
+.btn-edit-purpose{
+  position:absolute;top:.75rem;right:.75rem;
+  width:26px;height:26px;border-radius:var(--r-sm);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--faint);transition:background var(--trans),color var(--trans);
+}
+.btn-edit-purpose:hover{background:color-mix(in srgb,var(--sc) 12%,transparent);color:var(--sc)}
+
+/* BOOKS */
+.books-section{}
+.books-label{
+  font-size:clamp(.68rem,.64rem+.2vw,.74rem);
+  font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:.5rem;
+}
+.book-list{display:flex;flex-direction:column;gap:.375rem}
+.book-row{
+  display:flex;align-items:center;gap:.625rem;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:var(--r-md);
+  padding:.6rem .875rem;
+  animation:fadein .2s ease;
+}
+.book-icon{color:var(--sc);flex-shrink:0}
+.book-name{font-size:clamp(.85rem,.82rem+.15vw,.9rem);font-weight:500;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn-del-book{color:var(--faint);font-size:.9rem;transition:color var(--trans);padding:0 .2rem}
+.btn-del-book:hover{color:var(--danger)}
+
+/* ADD BOOK */
+.add-book-row{display:flex;gap:.5rem;margin-top:.375rem}
+.input-book{
+  flex:1;background:var(--surface2);border:1.5px solid var(--border);
+  border-radius:var(--r-md);padding:.55rem .75rem;
+  font-size:clamp(.85rem,.82rem+.15vw,.9rem);
+  transition:border-color var(--trans),box-shadow var(--trans);
+}
+.input-book:focus{outline:none;border-color:var(--sc);box-shadow:0 0 0 3px color-mix(in srgb,var(--sc) 14%,transparent)}
+.btn-book-add{
+  font-size:clamp(.82rem,.78rem+.2vw,.88rem);font-weight:700;
+  color:var(--primary);background:var(--primary-bg);
+  border-radius:var(--r-md);padding:.55rem .875rem;
+  transition:background var(--trans);white-space:nowrap;
+}
+.btn-book-add:hover{background:color-mix(in srgb,var(--primary) 18%,transparent)}
+
+/* EMPTY */
+.empty{
+  display:flex;flex-direction:column;align-items:center;
+  padding:3.5rem 1rem;gap:.6rem;text-align:center;
+}
+.empty-icon{color:var(--faint);margin-bottom:.5rem}
+.empty-title{font-weight:600;font-size:clamp(.95rem,.9rem+.25vw,1.05rem);color:var(--muted)}
+.empty-sub{font-size:clamp(.82rem,.78rem+.2vw,.88rem);color:var(--faint);max-width:26ch}
+
+/* MODAL */
+.backdrop{
+  position:fixed;inset:0;
+  background:color-mix(in srgb,var(--bg) 72%,transparent);
+  backdrop-filter:blur(10px);
+  display:flex;align-items:flex-end;justify-content:center;
+  z-index:200;opacity:0;pointer-events:none;
+  transition:opacity .22s ease;
+}
+@media(min-width:520px){.backdrop{align-items:center}}
+.backdrop.open{opacity:1;pointer-events:all}
+.modal{
+  background:var(--surface2);border:1.5px solid var(--border);
+  border-radius:var(--r-xl) var(--r-xl) 0 0;
+  padding:1.5rem 1.375rem 2rem;
+  width:100%;max-width:480px;max-height:90dvh;overflow-y:auto;
+  box-shadow:var(--shadow-lg);
+  transform:translateY(16px);
+  transition:transform .28s cubic-bezier(.16,1,.3,1);
+}
+@media(min-width:520px){
+  .modal{border-radius:var(--r-xl);transform:translateY(8px) scale(.98)}
+  .backdrop.open .modal{transform:translateY(0) scale(1)}
+}
+.backdrop.open .modal{transform:translateY(0)}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+.modal-title{font-family:var(--font-d);font-size:clamp(1.1rem,1rem+.5vw,1.3rem);font-weight:800;letter-spacing:-.02em}
+.btn-close{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:var(--r-sm);color:var(--muted);transition:background var(--trans)}
+.btn-close:hover{background:var(--divider)}
+.form-group{margin-bottom:1.1rem}
+.form-label{display:block;font-size:clamp(.82rem,.78rem+.2vw,.88rem);font-weight:600;color:var(--muted);margin-bottom:.4rem}
+.form-input{
+  width:100%;background:var(--surface);border:1.5px solid var(--border);
+  border-radius:var(--r-md);padding:.65rem .875rem;
+  font-size:clamp(.95rem,.9rem+.25vw,1.05rem);
+  transition:border-color var(--trans),box-shadow var(--trans);
+}
+.form-input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 14%,transparent)}
+.form-input::placeholder{color:var(--faint)}
+.goal-ta{resize:none;line-height:1.65;min-height:90px}
+.color-picker{display:flex;gap:.5rem;flex-wrap:wrap}
+.cswatch{
+  width:28px;height:28px;border-radius:var(--r-full);
+  background:var(--c);border:2.5px solid transparent;
+  transition:transform var(--trans),border-color var(--trans);
+}
+.cswatch:hover{transform:scale(1.15)}
+.cswatch.active{border-color:var(--text);transform:scale(1.1)}
+.btn-primary{
+  display:inline-flex;align-items:center;justify-content:center;
+  font-family:var(--font-d);font-size:clamp(.85rem,.82rem+.15vw,.9rem);font-weight:700;
+  color:#fff;background:var(--primary);border-radius:var(--r-full);
+  padding:.8rem 1.75rem;width:100%;
+  transition:background var(--trans),transform var(--trans),opacity var(--trans);margin-top:.75rem;
+}
+.btn-primary:hover:not(:disabled){background:var(--primary-hover);transform:translateY(-1px)}
+.btn-primary:disabled{opacity:.38;cursor:not-allowed}
+
+/* PURPOSE EDIT TEXTAREA */
+.purpose-edit-ta{resize:none;line-height:1.65;min-height:90px}
+
+@media(max-width:400px){
+  .hdr{padding:.75rem 1rem}
+  .main{padding:1.25rem 1rem 4rem}
+  .modal{padding:1.25rem 1rem 2rem}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="logo">
+    <svg width="24" height="24" viewBox="0 0 26 26" fill="none" aria-label="목적">
+      <circle cx="13" cy="13" r="11" stroke="currentColor" stroke-width="2"/>
+      <circle cx="13" cy="13" r="5.5" fill="currentColor" opacity=".22"/>
+      <circle cx="13" cy="13" r="2.2" fill="currentColor"/>
+    </svg>
+    <span class="logo-text">목적 플래너</span>
+  </div>
+  <div class="hdr-right">
+    <button class="btn-add-subject" id="btnAddSubject">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      과목 추가
+    </button>
+    <button class="btn-theme" id="btnTheme" aria-label="테마 전환">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="main">
+  <p class="date-row" id="dateRow"></p>
+  <div class="subject-list" id="subjectList">
+    <div class="empty" id="emptyState">
+      <div class="empty-icon">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      </div>
+      <p class="empty-title">과목이 없어요</p>
+      <p class="empty-sub">과목이나 교재를 추가하고 목적을 적어보세요</p>
+    </div>
+  </div>
+</main>
+
+<!-- 과목 추가 모달 -->
+<div class="backdrop" id="modalAdd" aria-hidden="true">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3 class="modal-title">과목 추가</h3>
+      <button class="btn-close" id="btnCloseAdd"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="inputName">과목 / 교재 이름</label>
+      <input type="text" id="inputName" class="form-input" placeholder="예) 수학, 수능특강 국어" maxlength="20"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">색상</label>
+      <div class="color-picker" id="colorPicker">
+        <button class="cswatch active" data-color="violet" style="--c:#7c5cbf"></button>
+        <button class="cswatch" data-color="blue" style="--c:#3b82c4"></button>
+        <button class="cswatch" data-color="teal" style="--c:#0e8a7a"></button>
+        <button class="cswatch" data-color="green" style="--c:#3e8a2e"></button>
+        <button class="cswatch" data-color="amber" style="--c:#c47d10"></button>
+        <button class="cswatch" data-color="red" style="--c:#c0392b"></button>
+        <button class="cswatch" data-color="pink" style="--c:#b0346e"></button>
+        <button class="cswatch" data-color="slate" style="--c:#4b5a6e"></button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="inputPurpose">목적 <span style="font-weight:400;color:var(--faint)">(선택)</span></label>
+      <textarea id="inputPurpose" class="form-input goal-ta" placeholder="예) 미적분 개념 완성하고 1등급 받기. 지금 이 시간이 6개월 뒤를 바꾼다." maxlength="200" rows="3"></textarea>
+    </div>
+    <button class="btn-primary" id="btnSaveSubject" disabled>저장</button>
+  </div>
+</div>
+
+<!-- 목적 편집 모달 -->
+<div class="backdrop" id="modalPurpose" aria-hidden="true">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3 class="modal-title" id="purposeModalTitle">목적 편집</h3>
+      <button class="btn-close" id="btnClosePurpose"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="inputEditPurpose">목적</label>
+      <textarea id="inputEditPurpose" class="form-input purpose-edit-ta" placeholder="지금 이 과목을 공부하는 이유를 적어보세요." maxlength="200" rows="4"></textarea>
+    </div>
+    <button class="btn-primary" id="btnSavePurpose">저장</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ---- THEME ---- */
+(function(){
+  const btn = document.getElementById('btnTheme');
+  const root = document.documentElement;
+  let t = matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light';
+  root.setAttribute('data-theme', t);
+  setIcon(t);
+  btn.addEventListener('click', () => { t = t==='dark'?'light':'dark'; root.setAttribute('data-theme',t); setIcon(t); });
+  function setIcon(t){
+    btn.innerHTML = t==='dark'
+      ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+      : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  }
+})();
+
+/* ---- DATE ---- */
+const dateRow = document.getElementById('dateRow');
+const days = ['일','월','화','수','목','금','토'];
+const now = new Date();
+dateRow.textContent = `${now.getFullYear()}년 ${now.getMonth()+1}월 ${now.getDate()}일 (${days[now.getDay()]})`;
+
+/* ---- COLORS ---- */
+const COLORS = {
+  violet:'#7c5cbf', blue:'#3b82c4', teal:'#0e8a7a',
+  green:'#3e8a2e', amber:'#c47d10', red:'#c0392b',
+  pink:'#b0346e', slate:'#4b5a6e'
+};
+
+/* ---- STORAGE ---- */
+function getStore(){
+  try{ localStorage.setItem('_t','1'); localStorage.removeItem('_t'); return localStorage; }catch{}
+  try{ return sessionStorage; }catch{}
+  return null;
+}
+const store = getStore();
+function load(){ try{ const r=store&&store.getItem('mj_plan'); return r?JSON.parse(r):[]; }catch{ return []; } }
+function save(){ try{ store&&store.setItem('mj_plan', JSON.stringify(subjects)); }catch{} }
+
+let subjects = load();
+
+/* ---- AUTO SAVE ---- */
+function forceSave(){ save(); }
+setInterval(forceSave, 5000);
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') forceSave(); });
+window.addEventListener('pagehide', forceSave);
+window.addEventListener('beforeunload', forceSave);
+
+/* ---- RENDER ---- */
+const subjectList = document.getElementById('subjectList');
+const emptyState = document.getElementById('emptyState');
+
+function render(){
+  [...subjectList.querySelectorAll('.subject-card')].forEach(c=>c.remove());
+  emptyState.style.display = subjects.length ? 'none' : 'flex';
+  subjects.forEach(s => subjectList.insertBefore(buildCard(s), emptyState));
+}
+
+function buildCard(s){
+  const color = COLORS[s.color] || COLORS.violet;
+  const card = document.createElement('div');
+  card.className = 'subject-card';
+  card.dataset.id = s.id;
+  card.style.setProperty('--sc', color);
+
+  // Header
+  const hdr = document.createElement('div');
+  hdr.className = 'card-header';
+  hdr.innerHTML = `
+    <div class="card-left">
+      <span class="card-dot"></span>
+      <span class="card-name">${esc(s.name)}</span>
+    </div>
+    <div class="card-actions">
+      <button class="btn-card-action del" data-del="${s.id}" title="삭제">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+      </button>
+      <svg class="chevron ${s.open!==false?'open':''}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+  `;
+  hdr.addEventListener('click', e => {
+    if(e.target.closest('[data-del]')) return;
+    s.open = s.open === false ? true : false;
+    save();
+    render();
+  });
+
+  card.appendChild(hdr);
+
+  // Body
+  if(s.open !== false){
+    const body = document.createElement('div');
+    body.className = 'card-body';
+
+    // Purpose block
+    const pb = document.createElement('div');
+    pb.className = 'purpose-block';
+    pb.innerHTML = `
+      <p class="purpose-label">목적</p>
+      ${s.purpose
+        ? `<p class="purpose-text">${esc(s.purpose)}</p>`
+        : `<p class="purpose-empty">아직 목적을 적지 않았어요</p>`}
+      <button class="btn-edit-purpose" data-edit-purpose="${s.id}" title="목적 편집">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+    `;
+    body.appendChild(pb);
+
+    // Books
+    const bs = document.createElement('div');
+    bs.className = 'books-section';
+    bs.innerHTML = `<p class="books-label">교재</p>`;
+
+    const bl = document.createElement('div');
+    bl.className = 'book-list';
+    (s.books||[]).forEach(book => {
+      const row = document.createElement('div');
+      row.className = 'book-row';
+      row.innerHTML = `
+        <svg class="book-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span class="book-name">${esc(book)}</span>
+        <button class="btn-del-book" data-del-book="${esc(book)}" data-sid="${s.id}">✕</button>
+      `;
+      bl.appendChild(row);
+    });
+    bs.appendChild(bl);
+
+    // Add book row
+    const addRow = document.createElement('div');
+    addRow.className = 'add-book-row';
+    addRow.innerHTML = `
+      <input type="text" class="input-book" placeholder="교재 이름 입력" maxlength="30" data-book-input="${s.id}"/>
+      <button class="btn-book-add" data-add-book="${s.id}">추가</button>
+    `;
+    bs.appendChild(addRow);
+    body.appendChild(bs);
+    card.appendChild(body);
+
+    // Book input enter
+    const inp = addRow.querySelector('.input-book');
+    inp.addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); addBook(s.id, inp.value); inp.value=''; } });
+  }
+
+  card.addEventListener('click', e => {
+    // Delete subject
+    const delBtn = e.target.closest('[data-del]');
+    if(delBtn){ subjects = subjects.filter(x=>x.id!==delBtn.dataset.del); save(); render(); return; }
+    // Edit purpose
+    const epBtn = e.target.closest('[data-edit-purpose]');
+    if(epBtn){ openPurposeModal(epBtn.dataset.editPurpose); return; }
+    // Del book
+    const dbBtn = e.target.closest('[data-del-book]');
+    if(dbBtn){ delBook(dbBtn.dataset.sid, dbBtn.dataset.delBook); return; }
+    // Add book
+    const abBtn = e.target.closest('[data-add-book]');
+    if(abBtn){
+      const inp = card.querySelector(`[data-book-input="${abBtn.dataset.addBook}"]`);
+      if(inp){ addBook(abBtn.dataset.addBook, inp.value); inp.value=''; }
+      return;
+    }
+  });
+
+  return card;
+}
+
+function addBook(sid, val){
+  val = val.trim();
+  if(!val) return;
+  const s = subjects.find(x=>x.id===sid);
+  if(!s) return;
+  if(!s.books) s.books=[];
+  if(s.books.includes(val)) return;
+  s.books.push(val);
+  save(); render();
+}
+function delBook(sid, book){
+  const s = subjects.find(x=>x.id===sid);
+  if(!s) return;
+  s.books = (s.books||[]).filter(b=>b!==book);
+  save(); render();
+}
+function esc(str){ return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+/* ---- ADD SUBJECT MODAL ---- */
+let addColor = 'violet';
+const modalAdd = document.getElementById('modalAdd');
+const inputName = document.getElementById('inputName');
+const inputPurpose = document.getElementById('inputPurpose');
+const btnSaveSubject = document.getElementById('btnSaveSubject');
+const colorPicker = document.getElementById('colorPicker');
+
+document.getElementById('btnAddSubject').addEventListener('click', ()=>{
+  addColor='violet'; inputName.value=''; inputPurpose.value='';
+  btnSaveSubject.disabled=true;
+  colorPicker.querySelectorAll('.cswatch').forEach((s,i)=>s.classList.toggle('active',i===0));
+  openModal(modalAdd); setTimeout(()=>inputName.focus(),50);
+});
+document.getElementById('btnCloseAdd').addEventListener('click', ()=>closeModal(modalAdd));
+modalAdd.addEventListener('click', e=>{ if(e.target===modalAdd) closeModal(modalAdd); });
+
+inputName.addEventListener('input', ()=>{ btnSaveSubject.disabled = inputName.value.trim().length<1; });
+colorPicker.addEventListener('click', e=>{
+  const sw = e.target.closest('.cswatch'); if(!sw) return;
+  addColor = sw.dataset.color;
+  colorPicker.querySelectorAll('.cswatch').forEach(s=>s.classList.remove('active'));
+  sw.classList.add('active');
+});
+btnSaveSubject.addEventListener('click', ()=>{
+  const name = inputName.value.trim(); if(!name) return;
+  subjects.push({ id:Date.now().toString(), name, color:addColor, purpose:inputPurpose.value.trim(), books:[], open:true });
+  save(); render(); closeModal(modalAdd);
+});
+
+/* ---- PURPOSE EDIT MODAL ---- */
+let editingId = null;
+const modalPurpose = document.getElementById('modalPurpose');
+const inputEditPurpose = document.getElementById('inputEditPurpose');
+
+function openPurposeModal(sid){
+  editingId = sid;
+  const s = subjects.find(x=>x.id===sid);
+  document.getElementById('purposeModalTitle').textContent = s ? s.name + ' — 목적' : '목적 편집';
+  inputEditPurpose.value = s?.purpose || '';
+  openModal(modalPurpose); setTimeout(()=>inputEditPurpose.focus(),50);
+}
+document.getElementById('btnClosePurpose').addEventListener('click', ()=>closeModal(modalPurpose));
+modalPurpose.addEventListener('click', e=>{ if(e.target===modalPurpose) closeModal(modalPurpose); });
+document.getElementById('btnSavePurpose').addEventListener('click', ()=>{
+  const s = subjects.find(x=>x.id===editingId); if(!s) return;
+  s.purpose = inputEditPurpose.value.trim();
+  save(); render(); closeModal(modalPurpose);
+});
+
+/* ---- MODAL HELPERS ---- */
+function openModal(el){ el.classList.add('open'); el.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden'; }
+function closeModal(el){ el.classList.remove('open'); el.setAttribute('aria-hidden','true'); document.body.style.overflow=''; }
+
+/* ---- INIT ---- */
+render();
+</script>
+</body>
+</html>
